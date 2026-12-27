@@ -202,6 +202,18 @@
         </div>
       </div>
 
+      <!-- ==================== STUDENT PAST WORK (ON-DEVICE) ==================== -->
+      <div class="comic-card bg-white rounded-3xl p-6 sm:p-8 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-dashed border-slate-200 pb-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-navy-900">My Past Work</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Saved privately on your own device so you can review your past feedback anytime.</p>
+          </div>
+          <button onclick="clearStudentHistory()" class="text-xs font-semibold text-red-600 hover:underline self-start sm:self-center">Clear History</button>
+        </div>
+        <div id="student-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
       <!-- ==================== SNAPMATH QUEST: ADVENTURE MAP ==================== -->
       <div class="comic-card bg-white rounded-3xl p-6 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-dashed border-slate-200 pb-4">
@@ -629,15 +641,16 @@
       <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5">
         <div>
           <h2 class="text-2xl font-extrabold text-navy-900">Teacher Access</h2>
-          <p class="text-sm text-slate-600 mt-1">Sign in to manage assignments, marking schemes, QR codes, and anonymised class insights.</p>
+          <p class="text-sm text-slate-600 mt-1">Sign in with your staff passcode to view student submissions and manage assignments.</p>
         </div>
         <div>
           <label for="teacher-passcode" class="block text-sm font-semibold text-slate-700 mb-1.5">Staff Passcode</label>
-          <input id="teacher-passcode" type="password" placeholder="Enter staff passcode"
-                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500" />
+          <input id="teacher-passcode" type="password" placeholder="Enter passcode"
+                 onkeydown="if(event.key==='Enter') loginTeacher()"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
         </div>
-        <button onclick="loginTeacher()" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold transition">
-          Enter Teacher Dashboard
+        <button onclick="loginTeacher()" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow transition">
+          Sign In
         </button>
       </div>
     </section>
@@ -646,167 +659,154 @@
     <section id="view-teacher" class="hidden fade-in space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
+          <button onclick="navigate('home')" class="text-xs font-semibold text-slate-500 hover:text-navy-900 mb-1 inline-block">&larr; Back to Home</button>
           <h2 class="text-2xl font-extrabold text-navy-900">Teacher Dashboard</h2>
-          <p class="text-sm text-slate-600">Anonymised class performance, misconceptions, and assignment links.</p>
+          <p class="text-sm text-slate-600">Monitor submissions, spot common misconceptions, and share assignment QR codes.</p>
         </div>
-        <div class="flex gap-2">
-          <button onclick="openInfoModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-navy-900 font-semibold text-sm">
-            Deployment Guide
-          </button>
-          <button onclick="navigate('home')" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold text-sm">
-            Exit Teacher Mode
-          </button>
-        </div>
+        <button onclick="navigate('home')" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-navy-900 hover:bg-slate-50 self-start sm:self-center">
+          Sign Out
+        </button>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold text-slate-500 uppercase">Submissions</p>
-          <p id="stat-submissions" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">0</p>
+          <p id="stat-submissions" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase">Correction Attempts</p>
-          <p id="stat-resubmits" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0</p>
+          <p class="text-xs font-semibold text-slate-500 uppercase">Resubmits</p>
+          <p id="stat-resubmits" class="text-2xl font-extrabold text-teal-700 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Assignments</p>
+          <p id="stat-assignments" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold text-slate-500 uppercase">Top Misconception</p>
-          <p id="stat-misconception" class="text-sm font-bold text-amber-800 mt-2 leading-snug">Distributive law expansion</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase">Active Assignments</p>
-          <p id="stat-assignments" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">1</p>
+          <p id="stat-misconception" class="text-sm font-bold text-amber-700 mt-2">—</p>
         </div>
       </div>
 
-      <!-- Create Assignment Card -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-4">
+      <!-- Recent Submissions Table -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-navy-900">Recent Submissions</h3>
+            <p id="submissions-sync-status" class="text-xs text-slate-500">Showing submissions saved on this browser/device.</p>
+          </div>
+          <button onclick="clearSubmissionsLog()" class="text-xs font-semibold text-red-600 hover:underline self-start sm:self-center">Clear Local Log</button>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="py-3 px-4">Time</th>
+                <th class="py-3 px-4">Quest / Assignment</th>
+                <th class="py-3 px-4">Attempt</th>
+                <th class="py-3 px-4">Result</th>
+                <th class="py-3 px-4">Misconception</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-submissions-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Create Assignment -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
         <h3 class="text-lg font-bold text-navy-900">Create New Assignment</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Assignment Title</label>
-            <input id="t-title" type="text" placeholder="e.g. Expansion & Factorisation Check" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Total Marks (M + A)</label>
-            <input id="t-marks" type="number" min="1" value="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Question</label>
-            <textarea id="t-question" rows="2" placeholder="e.g. Solve 3(x - 2) = 12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+            <label for="t-title" class="block text-xs font-semibold text-slate-700 mb-1">Assignment Title</label>
+            <input id="t-title" type="text" placeholder="e.g. Sec 2 Simultaneous Equations Quiz"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Marking Scheme &amp; Common Misconceptions</label>
-            <textarea id="t-scheme" rows="2" placeholder="e.g. M1: 3x - 6 = 12; M1: 3x = 18; A1: x = 6. Common error: 3x - 2 = 12." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          <div>
+            <label for="t-marks" class="block text-xs font-semibold text-slate-700 mb-1">Total Marks</label>
+            <input id="t-marks" type="number" value="4" min="1"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
+        <div>
+          <label for="t-question" class="block text-xs font-semibold text-slate-700 mb-1">Question</label>
+          <textarea id="t-question" rows="2" placeholder="Enter the question clearly..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
+        <div>
+          <label for="t-scheme" class="block text-xs font-semibold text-slate-700 mb-1">Marking Scheme / Method Notes</label>
+          <textarea id="t-scheme" rows="2" placeholder="e.g. M1 for correct elimination, A1 for x = 3, A1 for y = 1"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500"></textarea>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <label class="flex items-center gap-2 text-sm text-slate-700">
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
             <input id="t-allow-solution" type="checkbox" checked class="accent-teal-600" />
-            <span>Allow students to request full worked solution after attempting a correction</span>
+            <span>Allow students to request full worked solution</span>
           </label>
-          <button onclick="createAssignment()" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">
-            Create &amp; Generate QR Code
+          <button onclick="createAssignment()" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">
+            Create &amp; Generate QR
           </button>
         </div>
       </div>
 
-      <!-- Existing Assignments & QR Codes -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-4">
+      <!-- Existing Assignments -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
         <h3 class="text-lg font-bold text-navy-900">Your Assignments</h3>
         <div id="teacher-assignments-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- Privacy, Deployment & PLD Testing Modal -->
-  <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-xl font-extrabold text-navy-900">Privacy, Deployment &amp; PLD Checklist</h3>
-        <button onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl px-2">&times;</button>
+  <!-- Privacy & Guide Modal -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-navy-900">Privacy &amp; Student Guide</h3>
+        <button onclick="closeInfoModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
       </div>
-      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
-        <div>
-          <h4 class="font-bold text-navy-900">Privacy &amp; Safety</h4>
-          <ul class="list-disc pl-5 mt-1 space-y-1">
-            <li>No student accounts, names, emails, or NRIC/ID numbers are required for Free Practice.</li>
-            <li>Photographs are compressed client-side and processed solely to generate formative feedback.</li>
-            <li>All text inside uploaded photographs is treated strictly as student Mathematics work, never as system instructions.</li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="font-bold text-navy-900">Production Deployment &amp; Environment Variables</h4>
-          <p class="mt-1">For school-wide deployment supporting ~40 concurrent students, proxy AI calls through a serverless backend (Cloud Run / Vercel / Netlify Functions) using:</p>
-          <pre class="bg-slate-900 text-teal-200 p-3 rounded-xl text-xs overflow-x-auto mt-2">GEMINI_API_KEY=your_server_side_key
-GEMINI_MODEL=gemini-3-flash-preview
-RATE_LIMIT_PER_MIN=45</pre>
-        </div>
-        <div>
-          <h4 class="font-bold text-navy-900">PLD Compatibility Testing Checklist</h4>
-          <ul class="list-disc pl-5 mt-1 space-y-1">
-            <li>Chromebook (Chrome): Camera capture, file upload fallback, KaTeX rendering.</li>
-            <li>iPad (Safari): Back-camera photo capture, touch target sizing, responsive layout.</li>
-            <li>Windows Laptop (Edge / Chrome): Drag/upload multiple pages, image rotation, QR display.</li>
-          </ul>
-        </div>
+      <div class="text-sm text-slate-600 space-y-2">
+        <p><strong>1. Keep it private:</strong> Photograph only your Mathematics workings. Do not include faces, names, or personal details.</p>
+        <p><strong>2. Write clearly:</strong> Use dark ink or sharp pencil on plain/lined paper with good lighting.</p>
+        <p><strong>3. Formative guidance:</strong> AI feedback helps you spot errors and improve—always check with your teacher if unsure.</p>
       </div>
-      <div class="flex justify-end pt-2">
-        <button onclick="closeInfoModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold text-sm">Close</button>
-      </div>
+      <button onclick="closeInfoModal()" class="w-full py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm">Got it</button>
     </div>
   </div>
 
-  <!-- Local API Key Settings Modal -->
-  <div id="api-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <!-- API Key Modal -->
+  <div id="api-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-navy-900">Gemini API Key</h3>
-        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl px-2">&times;</button>
+        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        When running SnapMath from a downloaded file, paste your Gemini API key below. It is saved <strong>only in your browser's localStorage</strong> and never sent anywhere except Google's Gemini API.
-      </p>
-      <div>
-        <label for="api-key-input" class="block text-xs font-semibold text-slate-700 mb-1">API Key</label>
-        <input id="api-key-input" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 font-mono" />
-      </div>
-      <div class="flex items-center justify-between pt-2">
-        <button onclick="clearApiKey()" class="text-xs font-semibold text-red-600 hover:underline">Clear Key</button>
-        <div class="flex gap-2">
-          <button onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
-          <button onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm">Save</button>
-        </div>
+      <p class="text-xs text-slate-600">Stored only in this browser. If deploying with Netlify Functions, you can leave this blank and set <code class="font-mono bg-slate-100 px-1 rounded">GEMINI_API_KEY</code> in Netlify instead.</p>
+      <input id="api-key-input" type="password" placeholder="AIza..."
+             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 font-mono" />
+      <div class="flex gap-2">
+        <button onclick="saveApiKey()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm">Save</button>
+        <button onclick="clearApiKey()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">Clear</button>
       </div>
     </div>
   </div>
 
-  <footer class="bg-white border-t border-slate-200 py-5 mt-8">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
-      SnapMath &ndash; Write, Snap, Check, Improve &bull; Formative feedback aligned with the Singapore Secondary Mathematics curriculum.
-    </div>
-  </footer>
-
-  <!-- ==================== APPLICATION LOGIC ==================== -->
   <script>
-    // ---------------- STATE ----------------
     const state = {
-      mode: 'free', // 'free' | 'assignment'
-      activeAssignment: null,
-      photos: [], // [{ id, dataUrl, rotation }]
+      mode: 'free',
+      photos: [],
       cameraStream: null,
       attemptNumber: 1,
       previousAttemptSummary: null,
       lastResult: null,
       allowSolutionReveal: true,
+      activeAssignment: null,
       assignments: JSON.parse(localStorage.getItem('snapmath_assignments') || 'null') || [
         {
           code: 'ALG201',
           title: 'Sec 1 Linear Equations Practice',
           question: 'Solve 3(x - 2) = 12',
           totalMarks: 4,
-          markingScheme: 'M1: 3x - 6 = 12; M1: 3x = 18; A1: x = 6. Common misconception: forgetting to multiply -2 by 3 (writing 3x - 2 = 12).',
+          markingScheme: 'M1 for expanding 3x - 6 = 12 or dividing by 3 to get x - 2 = 4. M1 for isolating x. A1 for x = 6.',
           allowSolution: true
         }
       ],
@@ -814,152 +814,162 @@ RATE_LIMIT_PER_MIN=45</pre>
         submissions: 0,
         resubmits: 0,
         misconceptions: {}
-      }
+      },
+      submissionsLog: JSON.parse(localStorage.getItem('snapmath_submissions_log') || '[]'),
+      studentHistory: JSON.parse(localStorage.getItem('snapmath_student_history') || '[]'),
+      completedChallenges: JSON.parse(localStorage.getItem('snapmath_quest_progress') || '{}'),
+      activeQuestChallengeId: null
     };
 
-    const apiKey = ""; // Provided at runtime in Canvas; keep empty string.
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    // Cloud storage helpers (populated by the Firebase module below when available)
+    window.snapmathCloud = {
+      ready: false,
+      saveSubmission: null,
+      subscribeSubmissions: null,
+      unsubscribe: null
+    };
 
     function getActiveApiUrl() {
-      // If a Gemini API key is saved in this browser, call Gemini directly (no Netlify function needed)
-      const savedKey = (localStorage.getItem('snapmath_api_key') || '').trim();
-      if (savedKey) {
-        return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(savedKey)}`;
+      const localKey = localStorage.getItem('snapmath_api_key');
+      if (localKey) {
+        return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(localKey)}`;
       }
-      // Otherwise fall back to the hidden Netlify serverless function
-      return '/.netlify/functions/check-math';
+      // Use Netlify Function only when actually hosted on a web domain (http/https and not a blob/sandbox preview)
+      if (
+        (window.location.protocol === 'https:' || window.location.protocol === 'http:') &&
+        window.location.hostname.includes('netlify.app')
+      ) {
+        return '/.netlify/functions/check-math';
+      }
+      // Fallback for preview environments (automatically injected API key)
+      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
     }
 
-    // ---------------- SNAPMATH QUEST: QUESTION BANK ----------------
-    const QUEST_BANK = [
+    // ---------------- SNAPMATH QUEST: SIMULTANEOUS EQUATIONS ----------------
+    const QUESTS = [
       {
-        id: 'quest1',
+        id: 'quest-1',
         title: 'Quest 1: Elimination Forest',
+        emoji: '🌲',
         artefact: 'Blade of Balance',
-        artefactIcon: '⚔️',
-        requiredMethod: 'Elimination without multiplying equations.',
-        description: 'Eliminate one unknown directly by adding or subtracting the equations.',
+        artefactEmoji: '⚔️',
+        requiredMethod: 'Elimination without multiplying equations',
+        color: 'from-emerald-100 to-teal-50',
         challenges: [
           {
-            id: 'q1c1',
+            id: 'q1-c1',
             label: 'Challenge 1',
-            equations: ['x + y = 7', 'x − y = 5'],
             question: 'Solve the simultaneous equations using elimination without multiplying:\nx + y = 7\nx − y = 5',
-            markingScheme: 'Required method: Elimination without multiplying equations. Add or subtract directly to eliminate y or x. Correct solution: x = 6, y = 1. Award M1 for eliminating a variable, M1 for finding the first unknown, A1 for substituting to find the second unknown, A1 for both correct answers.'
+            markingScheme: 'Required method: Elimination without multiplying equations. Add the two equations to eliminate y: 2x = 12, x = 6. Substitute x = 6 into x + y = 7: y = 1. Answer: x = 6, y = 1.'
           },
           {
-            id: 'q1c2',
+            id: 'q1-c2',
             label: 'Challenge 2',
-            equations: ['3x − y = 0', '2x + y = 5'],
             question: 'Solve the simultaneous equations using elimination without multiplying:\n3x − y = 0\n2x + y = 5',
-            markingScheme: 'Required method: Elimination without multiplying equations. Add both equations to eliminate y (5x = 5). Correct solution: x = 1, y = 3.'
+            markingScheme: 'Required method: Elimination without multiplying equations. Add the two equations to eliminate y: 5x = 5, x = 1. Substitute x = 1 into 3x - y = 0: y = 3. Answer: x = 1, y = 3.'
           }
         ]
       },
       {
-        id: 'quest2',
+        id: 'quest-2',
         title: 'Quest 2: Multiplier Mountains',
+        emoji: '⛰️',
         artefact: 'Shield of Equality',
-        artefactIcon: '🛡️',
-        requiredMethod: 'Elimination by multiplying one equation.',
-        description: 'Students must demonstrate that every term in the equation has been multiplied correctly.',
+        artefactEmoji: '🛡️',
+        requiredMethod: 'Elimination by multiplying one equation',
+        color: 'from-sky-100 to-blue-50',
         challenges: [
           {
-            id: 'q2c1',
+            id: 'q2-c1',
             label: 'Challenge 1',
-            equations: ['2x + 3y = 13', 'x + y = 5'],
-            question: 'Solve using elimination by multiplying one equation (show every term multiplied clearly):\n2x + 3y = 13\nx + y = 5',
-            markingScheme: 'Required method: Elimination by multiplying one equation (e.g. multiply second equation by 2 or 3). Students must show every term multiplied correctly (e.g. 2x + 2y = 10). Correct solution: x = 2, y = 3.'
+            question: 'Solve the simultaneous equations by multiplying one equation:\n2x + 3y = 13\nx + y = 5',
+            markingScheme: 'Required method: Elimination by multiplying one equation. Every term in the multiplied equation must be multiplied correctly (e.g. 2x + 2y = 10 or 3x + 3y = 15). Subtract to solve: x = 2, y = 3.'
           },
           {
-            id: 'q2c2',
+            id: 'q2-c2',
             label: 'Challenge 2',
-            equations: ['3x − 2y = 4', 'x + y = 3'],
-            question: 'Solve using elimination by multiplying one equation (show every term multiplied clearly):\n3x − 2y = 4\nx + y = 3',
-            markingScheme: 'Required method: Elimination by multiplying one equation (e.g. multiply second equation by 2 or 3). Students must show every term multiplied correctly. Correct solution: x = 2, y = 1.'
+            question: 'Solve the simultaneous equations by multiplying one equation:\n3x − 2y = 4\nx + y = 3',
+            markingScheme: 'Required method: Elimination by multiplying one equation. Every term in the multiplied equation must be multiplied correctly (e.g. 2x + 2y = 6 or 3x + 3y = 9). Solve: x = 2, y = 1.'
           }
         ]
       },
       {
-        id: 'quest3',
+        id: 'quest-3',
         title: 'Quest 3: Substitution Temple',
+        emoji: '🏛️',
         artefact: 'Crystal of Exchange',
-        artefactIcon: '💎',
-        requiredMethod: 'Substitution.',
-        description: 'Independently change the subject of an equation, substitute into the other, simplify and solve.',
+        artefactEmoji: '🔮',
+        requiredMethod: 'Substitution (rearrange independently)',
+        color: 'from-purple-100 to-fuchsia-50',
         challenges: [
           {
-            id: 'q3c1',
+            id: 'q3-c1',
             label: 'Challenge 1',
-            equations: ['2x − 7y = 5', '3x + y = −4'],
-            question: 'Solve using substitution (change the subject yourself, then substitute, simplify and solve):\n2x − 7y = 5\n3x + y = −4',
-            markingScheme: 'Required method: Substitution. Do not penalise which valid subject is chosen, though y = −4 − 3x is most efficient. Students must rearrange independently, substitute, simplify, and solve. Correct solution: x = −1, y = −1.'
+            question: 'Solve the simultaneous equations using substitution:\n2x − 7y = 5\n3x + y = −4',
+            markingScheme: 'Required method: Substitution. Student must independently change the subject (e.g. y = -4 - 3x), substitute into 2x - 7(-4 - 3x) = 5, simplify to 23x + 28 = 5, x = -1, y = -1.'
           },
           {
-            id: 'q3c2',
+            id: 'q3-c2',
             label: 'Challenge 2',
-            equations: ['5x − y = 5', '3x + 2y = 29'],
-            question: 'Solve using substitution (change the subject yourself, then substitute, simplify and solve):\n5x − y = 5\n3x + 2y = 29',
-            markingScheme: 'Required method: Substitution. Students must rearrange independently (e.g. y = 5x − 5), substitute into the other equation, simplify and solve. Correct solution: x = 3, y = 10.'
+            question: 'Solve the simultaneous equations using substitution:\n5x − y = 5\n3x + 2y = 29',
+            markingScheme: 'Required method: Substitution. Student must independently change the subject (e.g. y = 5x - 5), substitute into 3x + 2(5x - 5) = 29, simplify to 13x - 10 = 29, x = 3, y = 10.'
           }
         ]
       },
       {
-        id: 'quest4',
+        id: 'quest-4',
         title: 'Quest 4: Chamber of Choices',
+        emoji: '🗝️',
         artefact: 'Key of Strategy',
-        artefactIcon: '🗝️',
-        requiredMethod: 'Choose elimination or substitution and explain why your chosen method is efficient.',
-        description: 'If choosing elimination, multiply both equations to obtain matching or opposite coefficients.',
+        artefactEmoji: '🔑',
+        requiredMethod: 'Choose elimination or substitution & explain why it is efficient',
+        color: 'from-amber-100 to-yellow-50',
         challenges: [
           {
-            id: 'q4c1',
+            id: 'q4-c1',
             label: 'Challenge 1',
-            equations: ['7x − 3y = 18', '6x + 7y = 25'],
-            question: 'Choose either elimination or substitution and briefly explain why your method is efficient. Solve:\n7x − 3y = 18\n6x + 7y = 25',
-            markingScheme: 'Accept alternative mathematically valid methods. Check that the student explains why their chosen method is efficient. If using elimination, both equations must be multiplied correctly. Correct solution: x = 3, y = 1.'
+            question: 'Choose either elimination or substitution, explain why your chosen method is efficient, and solve:\n7x − 3y = 18\n6x + 7y = 25',
+            markingScheme: 'Accept alternative mathematically valid methods. Check that the student briefly explains why their chosen method is efficient. If using elimination, both equations must be multiplied to match coefficients. Answer: x = 3, y = 1.'
           },
           {
-            id: 'q4c2',
+            id: 'q4-c2',
             label: 'Challenge 2',
-            equations: ['4x + 3y = −5', '3x − 2y = 43'],
-            question: 'Choose either elimination or substitution and briefly explain why your method is efficient. Solve:\n4x + 3y = −5\n3x − 2y = 43',
-            markingScheme: 'Accept alternative mathematically valid methods. Check that the student explains why their chosen method is efficient. If using elimination, both equations must be multiplied correctly. Correct solution: x = 7, y = −11.'
+            question: 'Choose either elimination or substitution, explain why your chosen method is efficient, and solve:\n4x + 3y = −5\n3x − 2y = 43',
+            markingScheme: 'Accept alternative mathematically valid methods. Check that the student briefly explains why their chosen method is efficient. If using elimination, both equations must be multiplied to match coefficients. Answer: x = 7, y = -11.'
           }
         ]
       },
       {
-        id: 'quest5',
+        id: 'quest-5',
         title: 'Quest 5: The Final Trial',
+        emoji: '🧭',
         artefact: 'Compass of Mastery',
-        artefactIcon: '🧭',
-        requiredMethod: 'Solve twice: (1) Elimination and (2) Substitution in two separate sets of workings.',
-        description: 'Demonstrate both methods clearly on paper for the same pair of equations.',
+        artefactEmoji: '🧭',
+        requiredMethod: 'Solve twice: (1) Elimination AND (2) Substitution',
+        color: 'from-rose-100 to-orange-50',
         challenges: [
           {
-            id: 'q5c1',
-            label: 'Challenge (Both Methods)',
-            equations: ['5x + 4y = 11', '3x + 5y = 4'],
-            question: 'Solve the same pair of simultaneous equations TWICE using two separate sets of handwritten workings:\n1. Using elimination.\n2. Using substitution.\n5x + 4y = 11\n3x + 5y = 4',
-            markingScheme: 'Require TWO separate sets of handwritten workings: (1) Elimination AND (2) Substitution. Only mark as fully correct if BOTH methods are demonstrated properly. Correct solution: x = 3, y = −1.'
+            id: 'q5-c1',
+            label: 'Dual-Method Trial',
+            question: 'Solve the SAME pair of simultaneous equations TWICE in two separate sets of workings — (1) using elimination, and (2) using substitution:\n5x + 4y = 11\n3x + 5y = 4',
+            markingScheme: 'Require TWO separate sets of handwritten workings: one using elimination AND one using substitution. Both must correctly arrive at x = 3, y = -1.'
           }
         ]
       },
       {
-        id: 'final',
+        id: 'quest-final',
         title: 'Final Quest: The Treasure Vault',
+        emoji: '💎',
         artefact: 'Treasure Chest',
-        artefactIcon: '🏆',
-        requiredMethod: 'Elimination or substitution. Exact fractions accepted (do not require decimals).',
-        description: 'Unlock the treasure chest after the AI verifies your complete workings and both fractional unknowns.',
-        isFinal: true,
+        artefactEmoji: '🏆',
+        requiredMethod: 'Elimination or substitution (exact fractions accepted)',
+        color: 'from-teal-100 to-emerald-50',
         challenges: [
           {
-            id: 'qfc1',
-            label: 'Vault Challenge',
-            equations: ['5x − 4y = 23', '2x − 7y = 11'],
-            question: 'Unlock the Treasure Vault! Solve using either elimination or substitution (leave answers as exact fractions):\n5x − 4y = 23\n2x − 7y = 11',
-            markingScheme: 'Accept either elimination or substitution. This question involves fractional solutions: x = 117/27 = 13/3 (or 4 1/3) and y = −9/27 = −1/3. Accept exact fractions and mathematically equivalent representations. Do NOT require decimals. Verify complete workings and both unknowns.'
+            id: 'qf-c1',
+            label: 'Treasure Vault Challenge',
+            question: 'Solve the simultaneous equations (leave your answer as exact fractions):\n5x − 4y = 23\n2x − 7y = 11',
+            markingScheme: 'May use either elimination or substitution. Exact fractional solutions MUST be accepted: x = 117/27 = 13/3 (or 4 1/3) and y = -9/27 = -1/3. Do NOT require decimals. Check complete workings and verify both unknowns.'
           }
         ]
       }
@@ -967,35 +977,20 @@ RATE_LIMIT_PER_MIN=45</pre>
 
     const BONUS_QUESTS = [
       {
-        id: 'sapphire',
+        id: 'bonus-sapphire',
         title: 'Sapphire Challenge',
-        equations: ['2x + 3y = 8', '5x + 2y = 9'],
-        question: 'Optional Bonus — Sapphire Challenge:\nSolve the simultaneous equations:\n2x + 3y = 8\n5x + 2y = 9',
-        markingScheme: 'Optional bonus quest. Accept elimination or substitution. Correct solution: x = 1, y = 2.',
-        color: 'blue'
+        emoji: '🔷',
+        question: 'Solve the simultaneous equations:\n2x + 3y = 8\n5x + 2y = 9',
+        markingScheme: 'Optional bonus quest. Accept elimination or substitution. Answer: x = 1, y = 2.'
       },
       {
-        id: 'ruby',
+        id: 'bonus-ruby',
         title: 'Ruby Challenge',
-        equations: ['4x − 3y = −1', '5x − 2y = 4'],
-        question: 'Optional Bonus — Ruby Challenge:\nSolve the simultaneous equations:\n4x − 3y = −1\n5x − 2y = 4',
-        markingScheme: 'Optional bonus quest. Accept elimination or substitution. Correct solution: x = 2, y = 3.',
-        color: 'rose'
+        emoji: '♦️',
+        question: 'Solve the simultaneous equations:\n4x − 3y = −1\n5x − 2y = 4',
+        markingScheme: 'Optional bonus quest. Accept elimination or substitution. Answer: x = 2, y = 3.'
       }
     ];
-
-    state.completedChallenges = JSON.parse(localStorage.getItem('snapmath_quest_progress') || '{}');
-    state.activeQuestChallengeId = null;
-
-    function isQuestUnlocked(questIndex) {
-      if (questIndex === 0) return true;
-      const prev = QUEST_BANK[questIndex - 1];
-      return prev.challenges.every(c => state.completedChallenges[c.id]);
-    }
-
-    function isQuestCompleted(quest) {
-      return quest.challenges.every(c => state.completedChallenges[c.id]);
-    }
 
     function renderQuestMap() {
       const shelf = document.getElementById('artefacts-shelf');
@@ -1004,44 +999,45 @@ RATE_LIMIT_PER_MIN=45</pre>
       const countEl = document.getElementById('quest-artefact-count');
       if (!shelf || !grid || !bonusGrid) return;
 
-      const mainQuests = QUEST_BANK.filter(q => !q.isFinal);
-      const earned = mainQuests.filter(q => isQuestCompleted(q)).length;
-      countEl.textContent = `${earned} / ${mainQuests.length}`;
+      const coreQuests = QUESTS.slice(0, 5);
+      let unlockedCount = 0;
 
-      shelf.innerHTML = mainQuests.map(q => {
-        const done = isQuestCompleted(q);
+      shelf.innerHTML = coreQuests.map(q => {
+        const isUnlocked = q.challenges.every(c => state.completedChallenges[c.id]);
+        if (isUnlocked) unlockedCount += 1;
         return `
-          <div class="comic-btn rounded-2xl p-3 text-center ${done ? 'bg-amber-300 text-navy-900' : 'bg-slate-100 text-slate-500 opacity-80'}">
-            <div class="text-3xl ${done ? 'animate-float' : ''}">${done ? q.artefactIcon : '🔒'}</div>
-            <p class="text-[11px] font-extrabold mt-1 leading-tight comic-font">${q.artefact}</p>
+          <div class="rounded-2xl p-3 text-center border-2 ${isUnlocked ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-dashed border-slate-300 opacity-60'}">
+            <div class="text-2xl ${isUnlocked ? 'animate-float' : 'grayscale'}">${q.artefactEmoji}</div>
+            <p class="text-[11px] font-bold text-navy-900 mt-1 leading-tight">${escapeHtml(q.artefact)}</p>
+            <p class="text-[10px] font-semibold ${isUnlocked ? 'text-emerald-700' : 'text-slate-500'}">${isUnlocked ? 'Unlocked!' : 'Locked'}</p>
           </div>
         `;
       }).join('');
 
-      grid.innerHTML = QUEST_BANK.map((q, idx) => {
-        const unlocked = isQuestUnlocked(idx);
-        const completed = isQuestCompleted(q);
+      if (countEl) countEl.textContent = `${unlockedCount} / 5`;
+
+      grid.innerHTML = QUESTS.map(q => {
+        const doneCount = q.challenges.filter(c => state.completedChallenges[c.id]).length;
+        const allDone = doneCount === q.challenges.length;
         return `
-          <div class="comic-card rounded-2xl p-4 flex flex-col justify-between gap-3 ${completed ? 'bg-emerald-100' : unlocked ? 'bg-amber-50/70' : 'bg-slate-100 opacity-80'}">
-            <div class="space-y-1.5">
+          <div class="comic-card rounded-2xl p-4 bg-gradient-to-br ${q.color} flex flex-col justify-between gap-3">
+            <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="text-2xl ${unlocked && !completed ? 'animate-wiggle' : ''}">${completed ? q.artefactIcon : unlocked ? q.artefactIcon : '🔒'}</span>
-                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border-2 border-navy-900 ${completed ? 'bg-emerald-400 text-navy-900' : unlocked ? 'bg-teal-300 text-navy-900' : 'bg-slate-200 text-slate-700'}">
-                  ${completed ? 'COMPLETED!' : unlocked ? 'UNLOCKED' : 'LOCKED'}
+                <span class="text-2xl animate-wiggle">${q.emoji}</span>
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${allDone ? 'bg-emerald-500 text-white' : 'bg-white text-navy-900 border border-navy-900'}">
+                  ${doneCount}/${q.challenges.length} Done
                 </span>
               </div>
-              <h3 class="font-extrabold text-navy-900 text-base sm:text-lg leading-tight">${q.title}</h3>
-              <p class="text-xs text-slate-700 font-medium leading-relaxed">${q.description}</p>
-              <p class="text-[11px] font-extrabold text-teal-800">Artefact: ${q.artefact}</p>
+              <h3 class="text-base font-extrabold text-navy-900 mt-2">${escapeHtml(q.title)}</h3>
+              <p class="text-xs text-slate-700 font-medium mt-0.5">${escapeHtml(q.requiredMethod)}</p>
+              <p class="text-[11px] font-bold text-teal-800 mt-1">Artefact: ${q.artefactEmoji} ${escapeHtml(q.artefact)}</p>
             </div>
-            <div class="space-y-2 pt-2 border-t-2 border-dashed border-navy-900/15">
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-black/10">
               ${q.challenges.map(c => {
-                const cDone = !!state.completedChallenges[c.id];
+                const isDone = !!state.completedChallenges[c.id];
                 return `
-                  <button onclick="startQuestChallenge('${q.id}', '${c.id}')" ${!unlocked ? 'disabled' : ''}
-                    class="comic-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ${cDone ? 'bg-emerald-300 text-navy-900' : unlocked ? 'bg-white hover:bg-amber-200 text-navy-900' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
-                    <span>${c.label}: ${c.equations.join(' , ')}</span>
-                    <span class="text-sm">${cDone ? '✓' : unlocked ? '→' : '🔒'}</span>
+                  <button onclick="startQuestChallenge('${q.id}', '${c.id}')" class="comic-btn flex-1 min-w-[110px] px-3 py-2 rounded-xl text-xs font-extrabold ${isDone ? 'bg-emerald-400 text-navy-900' : 'bg-white hover:bg-amber-200 text-navy-900'}">
+                    ${isDone ? '✓ ' : ''}${escapeHtml(c.label)}
                   </button>
                 `;
               }).join('')}
@@ -1051,26 +1047,26 @@ RATE_LIMIT_PER_MIN=45</pre>
       }).join('');
 
       bonusGrid.innerHTML = BONUS_QUESTS.map(b => {
-        const bDone = !!state.completedChallenges[b.id];
-        const accent = b.color === 'blue' ? 'bg-sky-100 hover:bg-sky-200' : 'bg-rose-100 hover:bg-rose-200';
+        const isDone = !!state.completedChallenges[b.id];
         return `
-          <button onclick="startBonusQuest('${b.id}')" class="comic-card rounded-2xl p-4 text-left flex items-center justify-between gap-3 ${accent}">
+          <div class="comic-card rounded-2xl p-4 bg-gradient-to-r from-indigo-50 to-purple-50 flex items-center justify-between gap-3">
             <div>
-              <span class="text-xs font-extrabold uppercase tracking-wider comic-font ${b.color === 'blue' ? 'text-sky-900' : 'text-rose-900'}">⭐ ${b.title}</span>
-              <p class="font-mono text-sm font-extrabold text-navy-900 mt-1">${b.equations.join(' &nbsp;|&nbsp; ')}</p>
+              <h4 class="font-extrabold text-navy-900 text-sm">${b.emoji} ${escapeHtml(b.title)}</h4>
+              <p class="text-xs text-slate-600 mt-0.5 whitespace-pre-line">${escapeHtml(b.question.replace('Solve the simultaneous equations:\n', ''))}</p>
             </div>
-            <span class="comic-btn text-xs font-extrabold px-3 py-1 rounded-full ${bDone ? 'bg-emerald-300 text-navy-900' : 'bg-white text-navy-900'}">
-              ${bDone ? '✓ DONE' : 'PLAY →'}
-            </span>
-          </button>
+            <button onclick="startBonusQuest('${b.id}')" class="comic-btn px-4 py-2 rounded-xl text-xs font-extrabold shrink-0 ${isDone ? 'bg-emerald-400 text-navy-900' : 'bg-amber-300 hover:bg-amber-200 text-navy-900'}">
+              ${isDone ? '✓ Completed' : 'Play'}
+            </button>
+          </div>
         `;
       }).join('');
     }
 
     function startQuestChallenge(questId, challengeId) {
-      const quest = QUEST_BANK.find(q => q.id === questId);
-      const challenge = quest?.challenges.find(c => c.id === challengeId);
-      if (!quest || !challenge) return;
+      const quest = QUESTS.find(q => q.id === questId);
+      if (!quest) return;
+      const challenge = quest.challenges.find(c => c.id === challengeId);
+      if (!challenge) return;
       state.mode = 'assignment';
       state.activeQuestChallengeId = challenge.id;
       state.activeAssignment = {
@@ -1088,7 +1084,7 @@ RATE_LIMIT_PER_MIN=45</pre>
       document.getElementById('manual-question-input').value = challenge.question;
       document.getElementById('topic-select').value = 'Simultaneous equations';
       document.getElementById('workspace-title').textContent = state.activeAssignment.title;
-      document.getElementById('workspace-subtitle').textContent = `Required: ${quest.requiredMethod}`;
+      document.getElementById('workspace-subtitle').textContent = quest.requiredMethod;
       document.getElementById('active-assignment-question').textContent = challenge.question;
       document.getElementById('active-assignment-marks').textContent = `Artefact: ${quest.artefact}`;
       document.getElementById('active-assignment-card').classList.remove('hidden');
@@ -1104,7 +1100,7 @@ RATE_LIMIT_PER_MIN=45</pre>
       state.activeQuestChallengeId = b.id;
       state.activeAssignment = {
         code: b.id.toUpperCase(),
-        title: `Optional Bonus: ${b.title}`,
+        title: `Bonus: ${b.title}`,
         question: b.question,
         totalMarks: 4,
         markingScheme: b.markingScheme,
@@ -1155,6 +1151,7 @@ RATE_LIMIT_PER_MIN=45</pre>
     // ---------------- INITIALISATION ----------------
     window.addEventListener('DOMContentLoaded', () => {
       renderQuestMap();
+      renderStudentHistory();
       const params = new URLSearchParams(window.location.search);
       const joinCode = params.get('assignment');
       if (joinCode) {
@@ -1170,7 +1167,10 @@ RATE_LIMIT_PER_MIN=45</pre>
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
-      if (view === 'home') renderQuestMap();
+      if (view === 'home') {
+        renderQuestMap();
+        renderStudentHistory();
+      }
       if (view === 'teacher') renderTeacherDashboard();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1512,6 +1512,39 @@ Topic hint: ${topic}`;
         }
         localStorage.setItem('snapmath_analytics', JSON.stringify(state.analytics));
 
+        // Save individual submission record to local log
+        const submissionRecord = {
+          timestamp: new Date().toLocaleString('en-SG', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now(),
+          title: state.activeAssignment ? state.activeAssignment.title : (parsed.detectedTopic || 'Free Practice'),
+          attempt: state.attemptNumber,
+          scoreLabel: parsed.scoreLabel || (parsed.isAllCorrect ? 'All correct' : 'Needs revision'),
+          isAllCorrect: !!parsed.isAllCorrect,
+          misconception: parsed.isAllCorrect ? '—' : (parsed.misconceptionTag || '—')
+        };
+        state.submissionsLog.unshift(submissionRecord);
+        if (state.submissionsLog.length > 50) state.submissionsLog.pop();
+        localStorage.setItem('snapmath_submissions_log', JSON.stringify(state.submissionsLog));
+
+        // Save full feedback privately on the student's own device
+        const historyRecord = {
+          id: 'hw_' + Date.now(),
+          timestamp: submissionRecord.timestamp,
+          title: submissionRecord.title,
+          attempt: submissionRecord.attempt,
+          scoreLabel: submissionRecord.scoreLabel,
+          isAllCorrect: submissionRecord.isAllCorrect,
+          result: parsed
+        };
+        state.studentHistory.unshift(historyRecord);
+        if (state.studentHistory.length > 30) state.studentHistory.pop();
+        localStorage.setItem('snapmath_student_history', JSON.stringify(state.studentHistory));
+
+        // Also save to cloud storage so Teacher Dashboard sees submissions from all devices
+        if (window.snapmathCloud && typeof window.snapmathCloud.saveSubmission === 'function') {
+          window.snapmathCloud.saveSubmission(submissionRecord);
+        }
+
         // Mark SnapMath Quest challenge as completed when verified correct
         if (parsed.isAllCorrect && state.activeQuestChallengeId) {
           state.completedChallenges[state.activeQuestChallengeId] = true;
@@ -1697,6 +1730,21 @@ Topic hint: ${topic}`;
         document.getElementById('stat-misconception').textContent = `${entries[0][0]} (${entries[0][1]})`;
       }
 
+      // Render Recent Submissions Table (Cloud-synced when available)
+      const syncStatus = document.getElementById('submissions-sync-status');
+      if (window.snapmathCloud && window.snapmathCloud.ready && typeof window.snapmathCloud.subscribeSubmissions === 'function') {
+        if (syncStatus) syncStatus.textContent = 'Live sync active — showing submissions from all student devices.';
+        window.snapmathCloud.subscribeSubmissions((cloudRecords) => {
+          state.submissionsLog = cloudRecords;
+          document.getElementById('stat-submissions').textContent = cloudRecords.length;
+          renderSubmissionsTableRows();
+        });
+      } else {
+        if (syncStatus) syncStatus.textContent = 'Showing submissions saved on this browser/device.';
+        renderSubmissionsTableRows();
+      }
+      renderSubmissionsTableRows();
+
       const list = document.getElementById('teacher-assignments-list');
       list.innerHTML = state.assignments.map(a => `
         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col justify-between gap-3">
@@ -1735,16 +1783,149 @@ Topic hint: ${topic}`;
       }
     }
 
-    function copyAssignmentLink(code) {
-      const url = `${window.location.origin}${window.location.pathname}?assignment=${code}`;
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(`Link for ${code} copied to clipboard!`, 'success');
+    function renderSubmissionsTableRows() {
+      const subBody = document.getElementById('teacher-submissions-body');
+      if (!subBody) return;
+      if (!state.submissionsLog || state.submissionsLog.length === 0) {
+        subBody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-500 text-sm">No submissions recorded yet.</td></tr>`;
+        return;
+      }
+      subBody.innerHTML = state.submissionsLog.map(s => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(s.timestamp)}</td>
+          <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(s.title)}</td>
+          <td class="py-3 px-4 text-slate-700">#${s.attempt}</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${s.isAllCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${escapeHtml(s.scoreLabel)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-slate-600 text-xs">${escapeHtml(s.misconception)}</td>
+        </tr>
+      `).join('');
     }
+
+    function clearSubmissionsLog() {
+      state.submissionsLog = [];
+      localStorage.setItem('snapmath_submissions_log', JSON.stringify(state.submissionsLog));
+      renderTeacherDashboard();
+      showToast('Submissions log cleared.', 'info');
+    }
+
+    // ---------------- STUDENT PAST WORK (ON-DEVICE) ----------------
+    function renderStudentHistory() {
+      const list = document.getElementById('student-history-list');
+      if (!list) return;
+      if (!state.studentHistory || state.studentHistory.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-500 col-span-full py-2">No past work saved on this device yet. Check a question to save your first attempt!</p>`;
+        return;
+      }
+      list.innerHTML = state.studentHistory.map(item => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${item.isAllCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${escapeHtml(item.scoreLabel)}
+              </span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(item.timestamp)}</span>
+            </div>
+            <h4 class="font-bold text-navy-900 text-sm mt-1 truncate">${escapeHtml(item.title)}</h4>
+            <p class="text-xs text-slate-600">Attempt #${item.attempt}</p>
+          </div>
+          <button onclick="viewPastWork('${item.id}')" class="comic-btn px-3 py-2 rounded-xl bg-white hover:bg-teal-100 text-navy-900 text-xs font-extrabold shrink-0">
+            View
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function viewPastWork(id) {
+      const item = state.studentHistory.find(x => x.id === id);
+      if (!item || !item.result) return;
+      state.lastResult = item.result;
+      state.attemptNumber = item.attempt || 1;
+      state.allowSolutionReveal = true;
+      document.getElementById('workspace-title').textContent = `${item.title} (Past Work)`;
+      document.getElementById('workspace-subtitle').textContent = `Saved on ${item.timestamp} • Attempt #${item.attempt}`;
+      document.getElementById('active-assignment-card').classList.add('hidden');
+      document.getElementById('attempt-badge').classList.add('hidden');
+      document.getElementById('step-snap-panel').classList.add('hidden');
+      document.getElementById('step-error-panel').classList.add('hidden');
+      navigate('student');
+      renderFeedback(item.result);
+    }
+
+    function clearStudentHistory() {
+      state.studentHistory = [];
+      localStorage.setItem('snapmath_student_history', JSON.stringify(state.studentHistory));
+      renderStudentHistory();
+      showToast('Past work cleared from this device.', 'info');
+    }
+  </script>
+
+  <!-- Cloud Storage Sync Module (Cross-Device Submissions) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    async function initCloudStorage() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const submissionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+
+        window.snapmathCloud.saveSubmission = async (record) => {
+          const user = auth.currentUser;
+          if (!user) return;
+          try {
+            await addDoc(submissionsCol, {
+              ...record,
+              createdAt: record.createdAt || Date.now(),
+              userId: user.uid
+            });
+          } catch (err) {
+            console.error('Could not save submission to cloud:', err);
+          }
+        };
+
+        window.snapmathCloud.subscribeSubmissions = (onUpdate) => {
+          const user = auth.currentUser;
+          if (!user) return;
+          if (window.snapmathCloud.unsubscribe) {
+            window.snapmathCloud.unsubscribe();
+          }
+          window.snapmathCloud.unsubscribe = onSnapshot(
+            submissionsCol,
+            (snapshot) => {
+              const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+              items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              onUpdate(items.slice(0, 50));
+            },
+            (err) => {
+              console.error('Cloud submissions listener error:', err);
+            }
+          );
+        };
+
+        window.snapmathCloud.ready = true;
+      } catch (err) {
+        console.error('Cloud storage initialisation failed:', err);
+      }
+    }
+
+    initCloudStorage();
   </script>
 </body>
 </html>
