@@ -832,7 +832,7 @@
     function getActiveApiUrl() {
       const localKey = localStorage.getItem('snapmath_api_key');
       if (localKey) {
-        return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(localKey)}`;
+        return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(localKey)}`;
       }
       // Use Netlify Function only when actually hosted on a web domain (http/https and not a blob/sandbox preview)
       if (
