@@ -842,7 +842,7 @@
         return '/.netlify/functions/check-math';
       }
       // Fallback for preview environments (automatically injected API key)
-      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=`;
+      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
     }
 
     // ---------------- SNAPMATH QUEST: SIMULTANEOUS EQUATIONS ----------------
@@ -1871,9 +1871,17 @@ Topic hint: ${topic}`;
 
     async function initCloudStorage() {
       try {
-        if (typeof __firebase_config === 'undefined') return;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'snapmath-4d418';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : {
+              apiKey: "AIzaSyAbsOBdRjjllhCikYxz2PBWoycqOcxlEoU",
+              authDomain: "snapmath-4d418.firebaseapp.com",
+              projectId: "snapmath-4d418",
+              storageBucket: "snapmath-4d418.firebasestorage.app",
+              messagingSenderId: "495212618306",
+              appId: "1:495212618306:web:08f960dc0f242a06b443db"
+            };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
